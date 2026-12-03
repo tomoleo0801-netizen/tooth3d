@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:" />
+  <title>歯の3D図鑑</title>
+  <meta name="description" content="指で回して、歯・あご・顎関節症・治療の流れを見られる学習・説明用の3D図鑑" />
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="src/style.css" />
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+  <svg id="lines" aria-hidden="true"></svg>
+  <div id="labels" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true"></span>歯の3D図鑑</div>
+    <nav class="tabs" role="tablist">
+      <button data-view="arch" class="on" role="tab">歯ならび</button>
+      <button data-view="section" role="tab">断面</button>
+      <button data-view="jaw" role="tab">あご</button>
+      <button data-view="treat" role="tab">治療</button>
+    </nav>
+  </header>
+  <div id="subtitle" class="subtitle"></div>
+  <div id="hint" class="hint">指でまわす・2本指で拡大・歯をタップ</div>
+
+  <div class="toolbar" id="tb-arch">
+    <div class="grp">
+      <button data-cam="front" class="on">正面</button>
+      <button data-cam="side">横</button>
+      <button data-cam="top">かむ面</button>
+    </div>
+    <div class="grp">
+      <button data-toggle="open">ひらく</button>
+      <button data-toggle="explode">分解</button>
+      <button data-toggle="spin">回る</button>
+    </div>
+    <div class="grp">
+      <button data-toggle="upper" class="on">上の歯</button>
+      <button data-toggle="lower" class="on">下の歯</button>
+      <button data-toggle="gum" class="on">歯ぐき</button>
+      <button data-toggle="bone" class="on">骨</button>
+      <button data-toggle="clear">透かす</button>
+      <button data-toggle="wisdom" class="on">親知らず</button>
+      <button data-toggle="numbers">番号</button>
+    </div>
+  </div>
+
+  <div class="toolbar" id="tb-section" hidden>
+    <div class="grp">
+      <button data-kind="anterior">前歯</button>
+      <button data-kind="premolar">小臼歯</button>
+      <button data-kind="molar" class="on">大臼歯</button>
+    </div>
+    <div class="grp">
+      <button data-toggle="apart">分ける</button>
+      <button data-toggle="names" class="on">名前</button>
+    </div>
+    <div class="grp" id="caries-grp">
+      <span class="grp-label">むし歯</span>
+    </div>
+  </div>
+
+  <div class="toolbar" id="tb-jaw" hidden>
+    <div class="grp">
+      <button data-jmode="3d" class="on">立体</button>
+      <button data-jmode="section">関節の断面</button>
+    </div>
+    <div class="grp">
+      <button data-jcam="side" class="on">横</button>
+      <button data-jcam="front">正面</button>
+    </div>
+    <div class="grp" id="tmj-types"></div>
+    <div class="grp">
+      <button id="tmj-play">開け閉め</button>
+      <input id="tmj-open" type="range" min="0" max="100" value="0" aria-label="口の開き" />
+    </div>
+    <div class="grp">
+      <button data-jtoggle="muscles" class="on">筋肉</button>
+      <button data-jtoggle="splint">マウスピース</button>
+      <button data-toggle="names" class="on" data-plate-only="1">名前</button>
+    </div>
+  </div>
+
+  <div class="toolbar" id="tb-treat" hidden>
+    <div class="grp" id="treat-procs"></div>
+    <div class="grp">
+      <button id="st-prev">前へ</button>
+      <span class="grp-label" id="st-label">1 / 1</span>
+      <button id="st-next">次へ</button>
+      <button id="st-reset">もとの向き</button>
+      <button data-toggle="names" class="on">名前</button>
+    </div>
+  </div>
+
+  <section id="card" class="card" hidden aria-live="polite">
+    <div class="card-head">
+      <div>
+        <div class="card-kicker"></div>
+        <h2 class="card-title"></h2>
+      </div>
+      <button class="x" aria-label="閉じる">×</button>
+    </div>
+    <dl class="card-rows"></dl>
+    <p class="card-text"></p>
+    <button class="more">続きを読む</button>
+    <div class="card-actions"></div>
+  </section>
+
+  <footer class="note">学習・説明用のイメージです。形や大きさは実物と違います。</footer>
+  <div id="boot" class="nogl">読み込み中…</div>
+  <div id="nogl" class="nogl" hidden>この端末のブラウザでは 3D を表示できませんでした。</div>
+</body>
+</html>
